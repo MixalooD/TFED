@@ -29,6 +29,10 @@ footer{margin-top:26px;padding:15px 0;border-top:1px solid var(--rule);color:var
 <section><div class="cap">Педагогика · Зачёт</div><h2>История образования</h2><p>От Коменского до советской школы. Девять тем, 63 задания с разбором и устные билеты с дополнительными вопросами.</p>
 <div class="row"><span>Решено верно</span><b id="score">0 из 63</b></div><div class="track"><div id="bar"></div></div>
 <div class="links"><a href="history.html" id="resume">Открыть тренажёр →</a><a href="history.html#oral">Устный зачёт</a><a href="history.html#notes">Конспект</a><a href="history.html#errors" id="errors">Ошибки</a></div></section></article>
+<hr><article><div class="book" aria-hidden="true" style="background-color:#315653"><small>Том II</small><img src="512.png" alt="">Психология</div>
+<section><div class="cap">Психология · Глоссарий</div><h2>Общая и социальная психология</h2><p>65 терминов по восьми темам. Карточки с подсказками, тест и разбор похожих понятий.</p>
+<div class="row"><span>Выучено терминов</span><b id="learned">0 из 65</b></div><div class="track"><div id="mastered" style="height:100%;width:0;background:#54857a"></div></div>
+<div class="links"><a href="psychology.html">Карточки →</a><a href="psychology.html#quiz">Тест</a><a href="psychology.html#pairs">Пары</a><a href="psychology.html#list">Глоссарий</a></div></section></article>
 <footer><span id="state">Прогресс на этом устройстве</span><button id="update">Проверить обновления</button></footer><p role="status" id="status"></p>
 </main>
 <dialog><b>Установка на устройство</b><p>В Chrome на Android откройте меню ⋮ и выберите «Добавить на главный экран» или «Установить приложение». На iPhone в Safari выберите «Поделиться» → «На экран Домой».</p><form method="dialog"><button>Закрыть</button></form></dialog>
@@ -37,6 +41,11 @@ const el=id=>document.getElementById(id),root=document.documentElement
 function theme(){el('theme').textContent=root.dataset.mode==='night'?'Светлая тема':'Тёмная тема'}
 theme();el('theme').onclick=()=>{root.dataset.mode=root.dataset.mode==='night'?'day':'night';theme();try{localStorage.tfedTheme=root.dataset.mode}catch{}}
 window.onpageshow=()=>{try{const s=JSON.parse(localStorage.getItem('pedagogy:oral:2026.1'))||{},a=Object.values(s.known||{}),n=a.filter(Boolean).length;el('score').textContent=n+' из 63';el('bar').style.width=n*100/63+'%';el('errors').textContent='Ошибки'+(a.length>n?' · '+(a.length-n):'');el('resume').href=s.session?'history.html#quiz':'history.html';el('resume').textContent=s.session?'Продолжить · '+(s.session.pos+1)+' из '+s.session.list.length+' →':'Открыть тренажёр →'}catch{}}
+addEventListener('pageshow',()=>{try{
+ const count=Object.values(JSON.parse(localStorage.getItem('oisp_glossary_progress_v1')||'{}')).filter(v=>v==='known').length
+ el('learned').textContent=count+' из 65'
+ el('mastered').style.width=count/65*100+'%'
+}catch{}})
 let promptEvent;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e})
 el('install').onclick=async()=>{if(!promptEvent)return document.querySelector('dialog').showModal();await promptEvent.prompt();promptEvent=null}
