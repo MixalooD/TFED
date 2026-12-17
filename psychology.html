@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Глоссарий: Общая и социальная психология — Карточки и тренажёр</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17" onerror="document.documentElement.classList.add('offline')"></script>
+<style>
+.offline body{max-width:960px;margin:auto;padding:12px;overflow-wrap:anywhere}
+.offline .hidden{display:none!important}
+.offline button,.offline input,.offline select,.offline .card-face,.offline .bg-white{background:white;color:#24334b;border:1px solid #ccd5df;border-radius:12px;padding:10px;font:inherit;max-width:100%;box-sizing:border-box}
+.offline button{margin:3px;cursor:pointer}
+.offline .flex{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.offline .justify-between{justify-content:space-between}
+.offline .text-indigo-700,.offline .bg-indigo-600,.offline .bg-emerald-50{background:#d4edeb}
+.offline .bg-rose-50{background:#ffe2de}
+.offline .card-face{overflow:auto;padding:18px}
+.offline #front-main,.offline #back-main{font-size:1.25rem;text-align:center}
+.offline #quiz-options,.offline #glossary-list{display:grid;gap:10px}
+.offline #reset-modal{position:fixed;inset:10%;background:white;padding:16px;z-index:10}
+</style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f6f7fb;
+      color: #1e293b;
+    }
+
+    .perspective {
+      perspective: 1200px;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-face-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Hide scrollbar for topic pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          Ψ
+        </div>
+        <div class="min-w-0">
+          <a href="./" style="font-size:14px;font-weight:bold;color:#8a3024">← TFED</a><h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Общая и социальная психология</h1>
+          <p class="text-xs text-slate-500 truncate">Глоссарий • 8 тем • 65 терминов</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <nav class="flex items-center bg-slate-100 p-1 rounded-xl" aria-label="Режимы обучения">
+        <button id="tab-cards" type="button" class="mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+          Карточки
+        </button>
+        <button id="tab-quiz" type="button" class="mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Тест
+        </button>
+        <button id="tab-pairs" type="button" class="mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Сравнения
+        </button>
+        <button id="tab-list" type="button" class="mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Словарь
+        </button>
+      </nav>
+    </div>
+
+    <!-- Overall Mastery Bar -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-3">
+      <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden flex">
+        <div id="bar-known" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        <div id="bar-almost" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
+        <div id="bar-repeat" class="h-full bg-rose-400 transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <div id="mastery-summary" class="text-xs font-medium text-slate-600 whitespace-nowrap">
+        Выучено: 0 / 65
+      </div>
+      <button id="btn-reset-open" type="button" title="Сбросить прогресс" class="text-xs text-slate-400 hover:text-rose-600 transition-colors whitespace-nowrap">
+        Сброс
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- Topic Filter Bar (shared by Cards, Quiz, List) -->
+    <section id="topic-filter-wrap" class="mb-5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Темы глоссария</span>
+        <span id="filtered-count" class="text-xs text-slate-500 font-medium">65 терминов</span>
+      </div>
+      <div id="topic-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
+    <!-- VIEW 1: FLASHCARDS -->
+    <section id="view-cards" class="animate-fade-in">
+      <!-- Controls row -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-status="all" type="button" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            Все
+          </button>
+          <button data-status="unlearned" type="button" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
+            Неизученные
+          </button>
+          <button data-status="repeat" type="button" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
+            На повторение
+          </button>
+          <button data-status="known" type="button" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
+            Выученные
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-reverse" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 transition-colors">
+            Термин → Определение
+          </button>
+          <button id="btn-shuffle" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 transition-colors">
+            Перемешать
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty state for filtered cards -->
+      <div id="cards-empty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-sm">
+        <div class="text-3xl mb-2">🎉</div>
+        <h2 class="text-lg font-bold text-slate-900 mb-1">В этой выборке карточек нет</h2>
+        <p class="text-sm text-slate-500 mb-4">Попробуйте переключить фильтр статуса или выбрать другую тему.</p>
+        <button id="btn-reset-filters" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors">
+          Показать все карточки
+        </button>
+      </div>
+
+      <!-- Flashcard Stage -->
+      <div id="cards-stage">
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-2 px-1">
+          <span id="card-counter" class="font-semibold text-slate-700">Карточка 1 из 65</span>
+          <span id="card-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Новая</span>
+        </div>
+
+        <div class="perspective w-full max-w-3xl mx-auto">
+          <div id="flashcard-inner" class="card-inner cursor-pointer select-none" role="button" tabindex="0" aria-label="Перевернуть карточку">
+            <!-- Front -->
+            <div class="card-face bg-white rounded-3xl border border-slate-200/90 shadow-md p-6 sm:p-8">
+              <div class="flex items-center justify-between gap-2">
+                <span id="front-topic" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
+                  Тема №1
+                </span>
+                <span id="front-side-label" class="text-xs font-medium text-slate-400 uppercase tracking-wider">
+                  Термин
+                </span>
+              </div>
+
+              <div class="my-auto py-6 text-center">
+                <div id="front-main" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">
+                  Психология
+                </div>
+                <div id="front-hint-box" class="hidden mt-5 mx-auto max-w-xl bg-amber-50 border border-amber-200/80 rounded-2xl px-4 py-3 text-left">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 mb-0.5">Подсказка-якорь</div>
+                  <p id="front-hint-text" class="text-sm text-amber-900 leading-relaxed"></p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                <button id="btn-show-hint" type="button" class="text-xs font-semibold text-amber-700 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-lg transition-colors">
+                  Показать подсказку
+                </button>
+                <span class="text-xs text-slate-400">Нажмите на карточку или Space, чтобы перевернуть</span>
+              </div>
+            </div>
+
+            <!-- Back -->
+            <div class="card-face card-face-back bg-white rounded-3xl border-2 border-indigo-100 shadow-md p-6 sm:p-8 overflow-y-auto">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span id="back-term-small" class="text-sm font-bold text-indigo-700"></span>
+                <span id="back-side-label" class="text-xs font-medium text-slate-400 uppercase tracking-wider">
+                  Определение
+                </span>
+              </div>
+
+              <div class="my-auto space-y-4">
+                <p id="back-main" class="text-base sm:text-lg text-slate-800 leading-relaxed font-medium"></p>
+
+                <div class="bg-indigo-50/80 border border-indigo-100 rounded-2xl p-4">
+                  <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1">
+                    <span>💡 Как запомнить</span>
+                  </div>
+                  <p id="back-mnemonic" class="text-sm text-indigo-950 leading-relaxed"></p>
+                </div>
+              </div>
+
+              <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <p id="back-source" class="text-[11px] text-slate-400 truncate"></p>
+                <span class="text-xs text-slate-400 shrink-0">Space — перевернуть</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rating & Navigation Controls -->
+        <div class="max-w-3xl mx-auto mt-5 space-y-3">
+          <div class="grid grid-cols-3 gap-2.5">
+            <button id="rate-repeat" type="button" class="py-3 px-3 rounded-2xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs sm:text-sm transition-all flex flex-col items-center gap-0.5">
+              <span>Повторить</span>
+              <span class="text-[11px] font-normal text-rose-500">Клавиша 1</span>
+            </button>
+            <button id="rate-almost" type="button" class="py-3 px-3 rounded-2xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs sm:text-sm transition-all flex flex-col items-center gap-0.5">
+              <span>Почти знаю</span>
+              <span class="text-[11px] font-normal text-amber-600">Клавиша 2</span>
+            </button>
+            <button id="rate-known" type="button" class="py-3 px-3 rounded-2xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs sm:text-sm transition-all flex flex-col items-center gap-0.5">
+              <span>Выучил(а)</span>
+              <span class="text-[11px] font-normal text-emerald-600">Клавиша 3</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <button id="btn-prev" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold transition-colors">
+              ← Назад
+            </button>
+            <div class="text-xs text-slate-400 hidden sm:block">
+              Стрелки ← → для навигации • Space для переворота
+            </div>
+            <button id="btn-next" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 text-sm font-semibold transition-colors shadow-sm">
+              Дальше →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: QUIZ -->
+    <section id="view-quiz" class="hidden animate-fade-in max-w-3xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <span id="quiz-progress-label" class="text-sm font-bold text-slate-800">Вопрос 1 из 10</span>
+          <span id="quiz-streak" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Серия: 0</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="quiz-direction" class="text-xs font-semibold bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:border-indigo-400">
+            <option value="def-to-term">По определению → термин</option>
+            <option value="term-to-def">По термину → определение</option>
+          </select>
+          <button id="btn-quiz-restart" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors">
+            Новый тест
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Quiz Card -->
+      <div id="quiz-card" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span id="quiz-topic" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">Тема</span>
+          <span id="quiz-score-live" class="text-xs font-semibold text-emerald-700">Верно: 0</span>
+        </div>
+
+        <p id="quiz-question" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-6"></p>
+
+        <div id="quiz-options" class="space-y-2.5"></div>
+
+        <!-- Feedback box -->
+        <div id="quiz-feedback" class="hidden mt-5 rounded-2xl p-4 border">
+          <div id="quiz-feedback-title" class="text-sm font-bold mb-1"></div>
+          <p id="quiz-feedback-mnemonic" class="text-sm leading-relaxed"></p>
+          <div class="mt-3 flex justify-end">
+            <button id="btn-quiz-next" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors">
+              Следующий вопрос →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Result Summary -->
+      <div id="quiz-result" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-8 text-center">
+        <div id="quiz-result-emoji" class="text-4xl mb-3">🏆</div>
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Тест завершён!</h2>
+        <p id="quiz-result-score" class="text-base text-slate-600 mb-5"></p>
+        <div id="quiz-mistakes-wrap" class="hidden text-left bg-rose-50/70 border border-rose-200 rounded-2xl p-4 mb-6">
+          <div class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-2">Что стоит повторить:</div>
+          <ul id="quiz-mistakes-list" class="space-y-2 text-sm text-slate-800"></ul>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="btn-quiz-again" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors">
+            Пройти ещё раз
+          </button>
+          <button id="btn-quiz-to-repeat" type="button" class="hidden px-5 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition-colors">
+            Повторить ошибки в карточках
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CONFUSABLE PAIRS -->
+    <section id="view-pairs" class="hidden animate-fade-in">
+      <div class="mb-5">
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Часто путаемые пары и группы терминов</h2>
+        <p class="text-sm text-slate-500 mt-1">Главный способ не ошибиться на зачёте или экзамене — запомнить, чем похожие понятия отличаются друг от друга.</p>
+      </div>
+      <div id="pairs-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- VIEW 4: GLOSSARY LIST -->
+    <section id="view-list" class="hidden animate-fade-in">
+      <div class="mb-4 flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <input id="search-input" type="text" placeholder="Поиск по термину, определению или подсказке..." class="w-full pl-4 pr-10 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-indigo-400 shadow-sm" />
+          <button id="btn-clear-search" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
+        </div>
+      </div>
+      <div id="glossary-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Reset Progress Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-base font-bold text-slate-900 mb-1">Сбросить весь прогресс?</h3>
+      <p class="text-sm text-slate-600 mb-5">Все отметки «Выучил(а)», «Почти знаю» и «Повторить» будут очищены.</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-reset-cancel" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+          Отмена
+        </button>
+        <button id="btn-reset-confirm" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition-colors">
+          Сбросить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const TOPICS = [
+      { id: 1, short: 'Тема 1', title: 'Тема №1. Введение в психологию' },
+      { id: 2, short: 'Тема 2', title: 'Тема №2. Психология познавательной деятельности' },
+      { id: 3, short: 'Тема 3', title: 'Тема №3. Эмоционально-волевая сфера личности' },
+      { id: 4, short: 'Тема 4', title: 'Тема №4. Индивидуально-психологические свойства личности' },
+      { id: 5, short: 'Тема 5', title: 'Тема №5. Сознание и самосознание личности' },
+      { id: 6, short: 'Тема 6', title: 'Тема №6. Социализация личности' },
+      { id: 7, short: 'Тема 7', title: 'Тема №7. Психология общения и межличностных отношений' },
+      { id: 8, short: 'Тема 8', title: 'Тема №8. Психология групп' }
+    ];
+
+    const TERMS = [
+      // Тема 1 (15)
+      {
+        id: 1, topic: 1, term: 'Психология',
+        def: 'Наука, изучающая закономерности психической деятельности человека, его поведение, эмоции, чувства и внутренний мир.',
+        mnemonic: 'Ключевые 4 опоры: закономерности психики + поведение + эмоции/чувства + внутренний мир.',
+        source: 'Панферов В. Н. и др. Введение в профессию: психолог. Юрайт, 2025.'
+      },
+      {
+        id: 2, topic: 1, term: 'Психика',
+        def: 'Свойство высокоорганизованной материи (мозга) отражать объективные воздействия и регулировать поведение организма на основе этого отражения.',
+        mnemonic: 'Две функции мозга: «зеркало» (отражает мир) + «руль» (регулирует поведение).',
+        source: 'Ткачева С. А. Психология. Каракол, 2015.'
+      },
+      {
+        id: 3, topic: 1, term: 'Психические процессы',
+        def: 'Динамические формы психического отражения, которые имеют начало, течение и завершение, обеспечивая познание человеком окружающего мира и регуляцию его поведения.',
+        mnemonic: 'Процесс = «фильм»: всегда в движении, есть начало, развитие и финал (память, внимание, мышление).',
+        source: 'Немов Р. С. Общая психология. Юрайт, 2025.'
+      },
+      {
+        id: 4, topic: 1, term: 'Психические состояния',
+        def: 'Относительно устойчивые психические явления (бодрость, утомление, скука и др.). Отражают воздействие событий внешней и внутренней жизни; человек обычно осознаёт само состояние, а причину — неотчётливо или не осознаёт.',
+        mnemonic: 'Состояние = «погода внутри» (бодрость, скука, усталость): длится дольше процесса, но меняется.',
+        source: 'Психология / Под ред. И. В. Дубровиной. М.: Академия, 2012.'
+      },
+      {
+        id: 5, topic: 1, term: 'Психические свойства',
+        def: 'Первичные свойства психической организации человека, источниками которых являются различные виды ощущений, производимые деятельностью органов чувств и мозга при взаимодействии с организмом и внешним миром.',
+        mnemonic: 'Свойства = «климат» и фундамент психической организации (самое устойчивое из триады).',
+        source: 'Панферов В. Н. и др. Введение в профессию: психолог. Юрайт, 2025.'
+      },
+      {
+        id: 6, topic: 1, term: 'Психоанализ',
+        def: 'Направление в психологии (начало XX в., основоположник — З. Фрейд), согласно которому основная роль в поведении человека принадлежит бессознательным влечениям и инстинктам; ведущая роль сознания недооценивается.',
+        mnemonic: 'Фрейд + айсберг: поведение управляется скрытым бессознательным и инстинктами.',
+        source: 'Ткачева С. А. Психология. Каракол, 2015.'
+      },
+      {
+        id: 7, topic: 1, term: 'Бихевиоризм',
+        def: 'Учение о поведении и его объяснении, возникшее в США (основатель — Д. Уотсон) как альтернатива структурализму и психоанализу. Классическая формула: S – R (стимул – реакция), применимая и к животным, и к человеку.',
+        mnemonic: 'Behaviour (поведение) = Уотсон + формула S → R (стимул вызывает реакцию, без «заглядывания» в сознание).',
+        source: 'Немов Р. С. Общая психология. Юрайт, 2025.'
+      },
+      {
+        id: 8, topic: 1, term: 'Когнитивная психология',
+        def: 'Направление современной зарубежной психологии, исходящее из того, что любая ассоциация между стимулом и реакцией создаётся сначала в мозге. Использует теорию информации: переработка информации у человека сравнивается с компьютером.',
+        mnemonic: 'Мозг = компьютер: между S и R стоит обработка информации (теория информации).',
+        source: 'Головин С. Ю. Словарь практического психолога. Харвест, 1998.'
+      },
+      {
+        id: 9, topic: 1, term: 'Гуманистическая психология',
+        def: 'Направление 1950–1960-х гг. («третья сила», противопоставившая себя психоанализу и бихевиоризму). В центре изучения — здоровый, творческий, самоактуализирующийся индивид, его субъективный опыт, свобода воли, стремление к росту и высшие ценности.',
+        mnemonic: '«Третья сила» (Маслоу): фокус не на болезни или рефлексах, а на самоактуализации и свободе воли.',
+        source: 'Маслоу А. Г. Мотивация и личность. СПб.: Питер, 2019.'
+      },
+      {
+        id: 10, topic: 1, term: 'Культурно-историческая концепция',
+        def: 'Теория развития поведения и психики человека (XX в., Л. С. Выготский). Предмет — сознание. 3 положения: 1) два уровня (натуральные и высшие социальные функции); 2) переход из межличностного в индивидуальное через интериоризацию, движущая сила — обучение; 3) становление через освоение языка.',
+        mnemonic: 'Выготский = «3 кита»: 2 уровня функций + интериоризация через обучение + язык как код культуры.',
+        source: 'Векилова С. А., Безгодова С. А. История психологии. Юрайт, 2019.'
+      },
+      {
+        id: 11, topic: 1, term: 'Теория деятельности (деятельностный подход)',
+        def: 'Система методологических и теоретических принципов изучения психических феноменов, согласно которой основой, предметом и движущей силой психики является целенаправленная, социально обусловленная, предметная деятельность, опосредованная знаками и орудиями.',
+        mnemonic: 'А. Н. Леонтьев: психика рождается и развивается в целенаправленной предметной деятельности с орудиями и знаками.',
+        source: 'Леонтьев А. Н. Деятельность. Сознание. Личность. Политиздат, 1977.'
+      },
+      {
+        id: 12, topic: 1, term: 'Субъект деятельности',
+        def: 'Носитель предметно-практической деятельности и познания (индивид или социальная группа), источник активности, направленный на объект.',
+        mnemonic: 'Субъект = «автор действия» (тот, от кого исходит активность на объект — человек или группа).',
+        source: 'Шадриков В. Д. Профессиональные способности. М., 2010.'
+      },
+      {
+        id: 13, topic: 1, term: 'Индивид',
+        def: 'Единичный представитель человеческого рода, конкретный носитель всех социальных и психологических черт человечества: разума, воли, потребностей, интересов.',
+        mnemonic: 'Индивид = «один из людей» (единичный представитель человеческого рода).',
+        source: 'Шпунтова В. В. Психология индивидуальности. Самара, 2021.'
+      },
+      {
+        id: 14, topic: 1, term: 'Личность',
+        def: 'Конкретный человек, который является носителем сознания, способный к познанию, переживаниям, преобразованию окружающего мира и строящий определённые отношения с этим миром и с миром других личностей.',
+        mnemonic: 'Личность = сознание + преобразование мира + система отношений с другими людьми.',
+        source: 'Юров И. А. Психология человека: индивид, личность, субъект, индивидуальность. Русайнс, 2023.'
+      },
+      {
+        id: 15, topic: 1, term: 'Личностный рост',
+        def: 'Процесс осуществления зрелой личностью раскрытия её внутреннего потенциала, полноты заложенных в ней возможностей.',
+        mnemonic: 'Раскрытие внутреннего потенциала и полноты возможностей зрелой личности.',
+        source: 'Фейдмен Дж., Фрейгер Р. Личность и личностный рост. М., 1994.'
+      },
+
+      // Тема 2 (9)
+      {
+        id: 16, topic: 2, term: 'Ощущение',
+        def: 'Простейший психический процесс отражения отдельных свойств предметов и явлений объективного мира, а также внутренних состояний организма, возникающий при непосредственном воздействии материальных раздражителей на органы чувств (рецепторы).',
+        mnemonic: 'Ощущение = «один пиксель» (отдельное свойство: холодное, красное, кислое) прямо на рецепторы.',
+        source: 'Психология / под ред. Б. А. Сосновского. Юрайт, 2023.'
+      },
+      {
+        id: 17, topic: 2, term: 'Восприятие',
+        def: 'Целостный психический процесс отражения предметов и явлений действительности в совокупности их различных свойств и частей при их непосредственном воздействии на органы чувств.',
+        mnemonic: 'Восприятие = «целая картинка» (не просто красное и круглое, а целостное яблоко).',
+        source: 'Психология / под ред. Б. А. Сосновского. Юрайт, 2023.'
+      },
+      {
+        id: 18, topic: 2, term: 'Внимание',
+        def: 'Форма организации познавательной деятельности, избирательная направленность сознания на определённый объект, внешний или внутренний.',
+        mnemonic: 'Внимание = «прожектор сознания»: избирательно высвечивает один объект (внешний или внутренний).',
+        source: 'Тихомирова Л. Ф. Развитие интеллектуальных способностей школьника. 1997.'
+      },
+      {
+        id: 19, topic: 2, term: 'Память',
+        def: 'Психический процесс запечатления, сохранения и последующего воспроизведения информации о внешнем мире и внутренних состояниях, необходимый для дальнейшего использования в жизнедеятельности.',
+        mnemonic: 'Формула 3 шагов: Запечатлеть → Сохранить → Воспроизвести.',
+        source: 'Нуркова В. В., Березанская Н. Б. Общая психология. Юрайт, 2023.'
+      },
+      {
+        id: 20, topic: 2, term: 'Мышление',
+        def: 'Познавательный психический процесс, характеризующийся опосредованным и обобщённым отражением действительности, позволяющий устанавливать связи и отношения между предметами и явлениями.',
+        mnemonic: 'Два главных слова-маркера: ОПОСРЕДОВАННОЕ + ОБОБЩЁННОЕ отражение (ищет связи и закономерности).',
+        source: 'Сосновский Б. А. и др. Общая психология. Юрайт, 2023.'
+      },
+      {
+        id: 21, topic: 2, term: 'Воображение',
+        def: 'Психический процесс построения новых целостных образов действительности путём переработки содержания сложившегося практического, чувственного, интеллектуального и эмоционально-смыслового опыта.',
+        mnemonic: 'Конструктор из старого опыта → собирает НОВЫЙ целостный образ.',
+        source: 'Нуркова В. В., Березанская Н. Б. Общая психология. Юрайт, 2023.'
+      },
+      {
+        id: 22, topic: 2, term: 'Речь',
+        def: 'Вид деятельности человека, выражаемой средствами языка для общения с другими людьми. Также речь может выступать набором знаков, символов и правил.',
+        mnemonic: 'Язык — инструмент, а РЕЧЬ — сама деятельность общения с помощью этого инструмента.',
+        source: 'Романов Э. В., Лелецкий А. В., Лабунин К. А. «Речь в понятии психологии». Орёл, 2019.'
+      },
+      {
+        id: 23, topic: 2, term: 'Интеллект',
+        def: 'Относительно устойчивая структура умственных способностей индивида, обеспечивающая успешность адаптации и решения познавательных задач.',
+        mnemonic: 'Устойчивая структура умственных способностей → для адаптации и решения задач.',
+        source: 'Шадриков В. Д., Мазилов В. А. Общая психология. Юрайт, 2023.'
+      },
+      {
+        id: 24, topic: 2, term: 'Когнитивные стили',
+        def: 'Индивидуально-своеобразные, устойчивые способы переработки информации, характеризующие специфику склада мышления, восприятия, анализа и категоризации мира (например, полезависимость/поленезависимость, рефлексивность/импульсивность).',
+        mnemonic: 'М. А. Холодная: не «сколько ума», а КАК именно человек перерабатывает информацию (его почерк мышления).',
+        source: 'Холодная М. А. Когнитивные стили: о природе индивидуального ума. Юрайт, 2023.'
+      },
+
+      // Тема 3 (7)
+      {
+        id: 25, topic: 3, term: 'Эмоции',
+        def: 'Психические явления, отражающие в форме переживаний личную значимость и оценку внешних и внутренних ситуаций для жизнедеятельности человека; отражают субъективное отношение человека к себе и миру.',
+        mnemonic: 'Эмоция = «внутренний оценщик»: через переживание показывает, насколько ситуация важна лично для тебя.',
+        source: 'Первушина О. Н. Общая психология. НГУ, 1996.'
+      },
+      {
+        id: 26, topic: 3, term: 'Стресс',
+        def: 'Понятие, введённое Г. Селье в 1936 г. для обозначения обширного круга состояний психического напряжения, обусловленных выполнением деятельности в особенно сложных условиях и возникающих в ответ на экстремальные воздействия — стрессоры.',
+        mnemonic: 'Г. Селье, 1936: состояние психического напряжения в ответ на экстремальные воздействия (стрессоры).',
+        source: 'Головин С. Ю. Словарь практического психолога. Харвест, 1998.'
+      },
+      {
+        id: 27, topic: 3, term: 'Интересы',
+        def: 'Форма проявления познавательных потребностей.',
+        mnemonic: 'Самое короткое определение в глоссарии: Интерес = форма познавательной потребности.',
+        source: 'Петровский А. В. Способности и труд. М.: Знание, 1966.'
+      },
+      {
+        id: 28, topic: 3, term: 'Мотивы',
+        def: 'Синтез внешних и внутренних причин, побуждающих и направляющих активность человека.',
+        mnemonic: 'Мотив = «двигатель + компас»: внешние + внутренние причины, которые побуждают и направляют.',
+        source: 'Панферов В. Н., Микляева А. В., Румянцева П. В. Основы психологии человека. СПб.: Речь, 2009.'
+      },
+      {
+        id: 29, topic: 3, term: 'Ценности',
+        def: 'Одно из ключевых нравственно-ориентированных понятий, воплощающих совокупность общечеловеческих значимых нравственных категорий, выступающих в качестве эталонов должного.',
+        mnemonic: 'Ценности = «эталоны должного» (нравственные ориентиры человека).',
+        source: 'Хлебодарова О. Б. // Молодой ученый. 2012. № 6 (41).'
+      },
+      {
+        id: 30, topic: 3, term: 'Воля',
+        def: 'Сознательное регулирование человеком своего поведения и деятельности, выраженное в умении преодолевать внутренние и внешние трудности при совершении целенаправленных действий и поступков.',
+        mnemonic: 'Главный маркер воли — ПРЕОДОЛЕНИЕ трудностей (внутренних и внешних) ради цели.',
+        source: 'Немов Р. С. Психология. Кн. 1. М.: ВЛАДОС, 2003.'
+      },
+      {
+        id: 31, topic: 3, term: 'Саморегуляция',
+        def: 'Системный, целенаправленный процесс управления человеком своей собственной деятельностью, психическими и психофизиологическими состояниями, а также поведением для достижения сознательно поставленных целей и адаптации к условиям.',
+        mnemonic: 'О. А. Конопкин: системный «автопилот» управления деятельностью, состояниями и поведением ради целей и адаптации.',
+        source: 'Конопкин О. А. Психологические механизмы регуляции деятельности. Когито-Центр, 2011.'
+      },
+
+      // Тема 4 (4)
+      {
+        id: 32, topic: 4, term: 'Темперамент',
+        def: 'Устойчивое сочетание индивидуальных свойств человека, определяющих динамику психической деятельности и поведения: их темп, ритм, интенсивность и эмоциональную выразительность.',
+        mnemonic: 'Темперамент = «динамика» (КАК быстро и ярко? Темп, ритм, интенсивность — природная база).',
+        source: 'Большой психологический словарь / под ред. Б. Г. Мещерякова, В. П. Зинченко. 2003.'
+      },
+      {
+        id: 33, topic: 4, term: 'Характер',
+        def: 'Совокупность устойчивых особенностей личности, проявляющихся в типичных для человека способах поведения, достижения целей и общения с другими людьми.',
+        mnemonic: 'Характер = «содержание» (КАК именно поступает и общается? Типичные способы поведения).',
+        source: 'Психология: словарь / под общ. ред. А. В. Петровского, М. Г. Ярошевского. 1990.'
+      },
+      {
+        id: 34, topic: 4, term: 'Способности',
+        def: 'Индивидуально-психологические особенности человека, от которых зависят успешность выполнения определённой деятельности, а также лёгкость и быстрота овладения ею; не сводятся к уже приобретённым знаниям, умениям и навыкам (ЗУН).',
+        mnemonic: 'Способности ≠ ЗУН! Это то, от чего зависит лёгкость, быстрота овладения и успех в деле.',
+        source: 'Большой психологический словарь / под ред. Б. Г. Мещерякова, В. П. Зинченко. 2003.'
+      },
+      {
+        id: 35, topic: 4, term: 'Одарённость',
+        def: 'Качественно своеобразное сочетание способностей человека, которое обеспечивает успешность выполнения определённой деятельности и определяет своеобразие его возможностей.',
+        mnemonic: 'Способности — отдельные «инструменты», а ОДАРЁННОСТЬ — их уникальное «сочетание (оркестр)».',
+        source: 'Головин С. Ю. Словарь практического психолога. Харвест, 1998.'
+      },
+
+      // Тема 5 (5)
+      {
+        id: 36, topic: 5, term: 'Сознание',
+        def: 'Высший уровень психического отражения действительности, свойственный только человеку и опосредованный знаковыми системами, общением и деятельностью.',
+        mnemonic: 'Только у человека! Высший уровень отражения через знаки + общение + деятельность.',
+        source: 'Сосновский Б. А. и др. Общая психология. Юрайт, 2023.'
+      },
+      {
+        id: 37, topic: 5, term: 'Самосознание',
+        def: 'Совокупность психических процессов, посредством которых личность выделяет себя из окружающего мира, выявляет свою сущность и определяет своё отношение к прошлому, настоящему и будущему.',
+        mnemonic: '«Я ≠ мир»: выделяю себя из мира, понимаю свою сущность и связь со временем (прошлое–настоящее–будущее).',
+        source: 'Немов Р. С. Общая психология. Юрайт, 2025.'
+      },
+      {
+        id: 38, topic: 5, term: 'Модель мира',
+        def: 'Центральный компонент сознания, представляющий собой систему представлений человека о мире и своём месте в нём, формирующуюся под влиянием индивидуального жизненного опыта.',
+        mnemonic: '«Внутренняя карта реальности» и своего места на ней, собранная из личного опыта.',
+        source: 'Нуркова В. В., Березанская Н. Б. Общая психология. Юрайт, 2023.'
+      },
+      {
+        id: 39, topic: 5, term: 'Я-концепция',
+        def: 'Совокупность установок человека на самого себя, включающая представления о себе, самооценку и поведенческие реакции.',
+        mnemonic: 'Триада установок на себя: 1) Что я о себе знаю + 2) Как себя оцениваю + 3) Как себя веду.',
+        source: 'Немов Р. С. Общая психология. Юрайт, 2025.'
+      },
+      {
+        id: 40, topic: 5, term: 'Самооценка',
+        def: 'Совокупность представлений человека о себе, которое сформировалось на основе сравнения себя с окружающими.',
+        mnemonic: 'Ключевой механизм — СРАВНЕНИЕ себя с окружающими (часть Я-концепции).',
+        source: 'Ульябаева Г. Ш., Шакирова Д. М. // Вопросы студенческой науки. 2019. Вып. 5 (33).'
+      },
+
+      // Тема 6 (4)
+      {
+        id: 41, topic: 6, term: 'Социализация',
+        def: 'Процесс усвоения индивидом социального опыта, системы социальных связей и отношений, в процессе которого человек приобретает убеждения и общественно одобряемые формы поведения, необходимые для нормальной жизни в обществе.',
+        mnemonic: '«Вхождение в общество»: усвоение опыта, связей, убеждений и одобряемых норм поведения.',
+        source: 'Мещеряков Б. Г., Зинченко В. П. Большой психологический словарь. 2003.'
+      },
+      {
+        id: 42, topic: 6, term: 'Социальная идентичность',
+        def: 'Процесс социальной идентификации, при котором по мере стабилизации отношений в группе индивидуальные свойства становятся менее важными, чем общие групповые. Организует социальный мир в группы и определяет человека как члена одних групп, но не других.',
+        mnemonic: '«Мы» важнее «Я»: деперсонализация в группе и разделение мира на «свои группы» и «чужие».',
+        source: 'Большой психологический словарь / под ред. Б. Г. Мещерякова, В. П. Зинченко. 2003.'
+      },
+      {
+        id: 43, topic: 6, term: 'Социальный стереотип',
+        def: 'Устойчивое, категоричное и крайне упрощённое представление о каком-либо явлении, группе, исторической личности, распространённое в данной социальной среде (синоним — социальный штамп); усваивается в процессе социализации.',
+        mnemonic: 'Синоним — «социальный штамп»: 3 признака (устойчивое + категоричное + упрощённое).',
+        source: 'Большой психологический словарь / под ред. Б. Г. Мещерякова, В. П. Зинченко. 2003.'
+      },
+      {
+        id: 44, topic: 6, term: 'Социальная установка',
+        def: 'Или аттитюд (attitude) — состояние психологической готовности к определённому поведению, основанное на прошлом опыте и регулирующее поведение в связи с социальным объектом. Проще: внутреннее отношение, влияющее на мысли, чувства и поведение.',
+        mnemonic: 'Аттитюд = «готовность на старте» из прошлого опыта → влияет на мысли, чувства и поступки.',
+        source: 'Панферов В. Н. и др. Введение в профессию: психолог. Юрайт, 2025.'
+      },
+
+      // Тема 7 (11)
+      {
+        id: 45, topic: 7, term: 'Коммуникация',
+        def: 'Обмен информацией между партнёрами по общению, передача и приём знаний, идей, мнений и чувств.',
+        mnemonic: 'Не просто «передал», а именно ОБМЕН (передача + приём знаний, идей, мнений, чувств).',
+        source: 'Битянова М. Р. Социальная психология.'
+      },
+      {
+        id: 46, topic: 7, term: 'Коммуникативный барьер',
+        def: 'Психологические препятствия, возникающие на пути передачи адекватной информации.',
+        mnemonic: '«Помехи на линии» — психологические препятствия, искажающие передачу информации.',
+        source: 'Чернова Г. Р., Слотина Т. В. Психология общения.'
+      },
+      {
+        id: 47, topic: 7, term: 'Каузальная атрибуция',
+        def: 'Процесс интерпретации и приписывания причин поведению других людей и своему собственному: мы не просто констатируем факт поступка, а «достраиваем» вероятные причины на основе доступной информации.',
+        mnemonic: 'Causa (причина) + атрибуция (приписывание) = «достраиваем в голове, ПОЧЕМУ человек так поступил».',
+        source: 'Андреева Г. М. Социальная психология. Аспект Пресс, 2002.'
+      },
+      {
+        id: 48, topic: 7, term: 'Социальная рефлексия',
+        def: 'Способность человека осознавать и понимать то, как он воспринимается другими людьми в процессе социального взаимодействия. Это «взгляд на себя со стороны» — глазами партнёра или группы.',
+        mnemonic: '«Зеркало глазами другого»: как Я выгляжу со стороны партнёра или группы.',
+        source: 'Андреева Г. М. Социальная психология. Аспект Пресс, 2002.'
+      },
+      {
+        id: 49, topic: 7, term: 'Социальная сензитивность',
+        def: 'Способность человека тонко воспринимать и правильно понимать внутренний мир, состояния, качества и особенности других людей по их вербальным и невербальным проявлениям.',
+        mnemonic: 'Sensitive (чувствительный) = «тонкий радар» на состояния ДРУГИХ людей по словам и мимике/жестам.',
+        source: 'Акмеология. Кн. 2 / Под ред. Н. В. Кузьминой, А. М. Зимичева. РАГС, 2010.'
+      },
+      {
+        id: 50, topic: 7, term: 'Стиль педагогического общения',
+        def: 'Устойчивая, индивидуально-типологическая система способов, методов и приёмов взаимодействия педагога с учащимися. Характеризует коммуникативный потенциал учителя и уровень взаимоотношений (авторитарный, демократический, попустительский).',
+        mnemonic: 'Кан-Калик: система приёмов учителя + классическая тройка стилей (авторитарный, демократический, попустительский).',
+        source: 'Кан-Калик В. А. Учителю о педагогическом общении. Просвещение, 1987.'
+      },
+      {
+        id: 51, topic: 7, term: 'Конфликт',
+        def: 'Актуализированное противоречие, столкновение противоположно направленных интересов, целей, позиций, мнений, взглядов или оппонентов.',
+        mnemonic: 'Не скрытая разница, а АКТУАЛИЗИРОВАННОЕ противоречие — открытое столкновение противоположных векторов.',
+        source: 'Глоссарий по дисциплине «Общая и социальная психология».'
+      },
+      {
+        id: 52, topic: 7, term: 'Ассертивность',
+        def: 'Способность человека уверенно и с достоинством отстаивать свои права, не попирая при этом прав других.',
+        mnemonic: '«Золотая середина» между пассивностью и агрессией: защищаю свои права + уважаю чужие.',
+        source: 'Большой психологический словарь / под ред. Б. Г. Мещерякова, В. П. Зинченко. 2003.'
+      },
+      {
+        id: 53, topic: 7, term: 'Аттракция',
+        def: 'Процесс формирования привлекательности человека для воспринимающего, результатом чего является формирование межличностных отношений.',
+        mnemonic: 'Attract (притягивать) = «эффект магнита»: как человек становится привлекательным для другого.',
+        source: 'Ткачева С. А. Психология. Каракол, 2015.'
+      },
+      {
+        id: 54, topic: 7, term: 'Аффилиация',
+        def: 'Стремление человека быть в обществе других людей.',
+        mnemonic: 'Affiliate (присоединяться) = тяга «быть среди людей», потребность в принадлежности и компании.',
+        source: 'Краткий психологический словарь / Л. А. Карпенко, А. В. Петровский, М. Г. Ярошевский. 1998.'
+      },
+      {
+        id: 55, topic: 7, term: 'Эмпатия',
+        def: 'Процессы понимания чужого переживания и отклика на него.',
+        mnemonic: 'Два элемента эмпатии: ПОНЯТЬ чужое переживание + ОТКЛИКНУТЬСЯ на него.',
+        source: 'Карягина Т. Д. // Консультативная психология и психотерапия. 2015. Т. 23. № 5.'
+      },
+
+      // Тема 8 (10)
+      {
+        id: 56, topic: 8, term: 'Малая группа',
+        def: 'Малочисленная по составу общность людей, объединённая социальной деятельностью, вовлечённая в непосредственное межличностное общение, что является основой для возникновения эмоциональных отношений, групповых норм и процессов.',
+        mnemonic: '3 опоры малой группы: мало людей + общая деятельность + личный (непосредственный) контакт.',
+        source: 'Андреева Г. М. Социальная психология. 2002. С. 185.'
+      },
+      {
+        id: 57, topic: 8, term: 'Большая группа',
+        def: 'Многочисленная общность людей, занимающих определённое место в социальной структуре и сложившаяся исторически (классы, нации, этносы, социальные слои); характерно опосредованное взаимодействие и отсутствие контактов между всеми членами.',
+        mnemonic: 'Антипод малой: сложилась исторически (нация, класс), контакты опосредованные, всех знать невозможно.',
+        source: 'Андреева Г. М. Социальная психология. Аспект Пресс, 2006.'
+      },
+      {
+        id: 58, topic: 8, term: 'Стихийная группа',
+        def: 'Неорганизованная, кратковременно существующая общность людей, объединённая в конкретный момент общим интересом, объектом внимания или переживанием (толпа зевак, очередь, аудитория случайных слушателей).',
+        mnemonic: '«Случайная вспышка»: неорганизованная, недолгая, держится на общем моменте (очередь, толпа зевак).',
+        source: 'Андреева Г. М. Социальная психология.'
+      },
+      {
+        id: 59, topic: 8, term: 'Референтная группа',
+        def: 'Реальная или условная социальная общность, с которой индивид соотносит себя как с эталоном и на нормы, мнения, ценности и оценки которой ориентируется в поведении. Две функции: нормативная и сравнительная.',
+        mnemonic: 'Reference (эталон): «группа-образец» (даже воображаемая). 2 функции: нормативная + сравнительная.',
+        source: 'Андреева Г. М. Социальная психология. Аспект Пресс, 2010.'
+      },
+      {
+        id: 60, topic: 8, term: 'Групповая динамика',
+        def: 'Совокупность внутригрупповых процессов, характеризующих весь цикл жизни малой группы: образование и развитие (нормы, сплочение), групповое давление (конформизм, лидерство, решения), изменение структуры (статусы, роли, подгруппы), разрешение конфликтов.',
+        mnemonic: 'Весь «жизненный цикл» малой группы из 4 блоков: развитие → давление → структура → конфликты.',
+        source: 'Современная социальная психология / Под ред. О. Н. Первичко, С. А. Липатова. Юрайт, 2023.'
+      },
+      {
+        id: 61, topic: 8, term: 'Социальная роль',
+        def: 'Модель поведения, ожидаемая от человека, занимающего определённую позицию (статус) в системе групповых отношений и взаимодействий.',
+        mnemonic: 'Роль = «сценарий поведения», который группа ждёт от обладателя конкретного статуса.',
+        source: 'Современная социальная психология / Под ред. О. Н. Первичко, С. А. Липатова. Юрайт, 2023.'
+      },
+      {
+        id: 62, topic: 8, term: 'Социальный статус',
+        def: 'Положение субъекта в системе межличностных отношений, определяющее его права, обязанности и привилегии; место индивида в социальной структуре группы или общества, связанное с определёнными ожиданиями и нормами.',
+        mnemonic: 'Статус = «место на ступеньке» (позиция + права, обязанности, привилегии).',
+        source: 'Андреева Г. М. Социальная психология. Аспект Пресс, 2010.'
+      },
+      {
+        id: 63, topic: 8, term: 'Конформизм',
+        def: 'Процесс изменения мнений, восприятия, поведения индивида в сторону согласия с группой в ответ на реальное или воображаемое групповое давление в ситуациях, когда нет прямого требования соглашаться.',
+        mnemonic: '«Подстройка под большинство»: меняешь мнение/поведение из-за давления группы, даже без прямого приказа.',
+        source: 'Андреева Г. М. Социальная психология. Аспект Пресс, 2010.'
+      },
+      {
+        id: 64, topic: 8, term: 'Групповая сплоченность',
+        def: 'Один из процессов групповой динамики, характеризующий степень приверженности к группе её членов.',
+        mnemonic: '«Клей группы» — насколько сильно участники привержены своей группе.',
+        source: 'Андреева Г. М. Социальная психология. Аспект Пресс, 2010.'
+      },
+      {
+        id: 65, topic: 8, term: 'Ценностно-ориентационное единство группы',
+        def: 'Важнейший показатель сплочённости малой группы, отражающий степень совпадения позиций, оценок, ориентаций и ценностей членов группы по отношению к значимым для её жизнедеятельности целям и объектам.',
+        mnemonic: 'ЦОЕ = «смотрим в одну сторону»: главный измеритель сплочённости через совпадение ценностей и оценок.',
+        source: 'Андреева Г. М. Социальная психология. Аспект Пресс, 2010.'
+      }
+    ];
+
+    const CONFUSABLE_PAIRS = [
+      {
+        title: 'Ощущение vs Восприятие',
+        topic: 'Тема 2',
+        items: [
+          { name: 'Ощущение', cue: 'Отражает ОТДЕЛЬНОЕ свойство (цвет, тепло, звук) на рецепторах.' },
+          { name: 'Восприятие', cue: 'Отражает ЦЕЛОСТНЫЙ предмет в совокупности всех его свойств.' }
+        ],
+        tip: 'Ощущение = «красное, круглое, гладкое». Восприятие = «яблоко».'
+      },
+      {
+        title: 'Темперамент vs Характер',
+        topic: 'Тема 4',
+        items: [
+          { name: 'Темперамент', cue: 'ДИНАМИКА психики: темп, ритм, интенсивность, эмоциональная выразительность.' },
+          { name: 'Характер', cue: 'СОДЕРЖАНИЕ поведения: типичные способы действовать, общаться, достигать целей.' }
+        ],
+        tip: 'Темперамент отвечает на «с какой скоростью и силой», характер — «как именно поступает».'
+      },
+      {
+        title: 'Способности vs Одарённость',
+        topic: 'Тема 4',
+        items: [
+          { name: 'Способности', cue: 'Отдельные особенности, влияющие на лёгкость и быстроту овладения делом (не сводятся к ЗУН).' },
+          { name: 'Одарённость', cue: 'Качественно своеобразное СОЧЕТАНИЕ способностей для успеха в деятельности.' }
+        ],
+        tip: 'Способности — кирпичики; одарённость — их уникальная комбинация.'
+      },
+      {
+        title: 'Процессы vs Состояния vs Свойства',
+        topic: 'Тема 1',
+        items: [
+          { name: 'Психические процессы', cue: 'Динамичны: есть начало, течение и завершение (память, мышление).' },
+          { name: 'Психические состояния', cue: 'Относительно устойчивый фон (бодрость, скука, утомление).' },
+          { name: 'Психические свойства', cue: 'Самые устойчивые первичные характеристики психической организации.' }
+        ],
+        tip: 'Аналогия: «событие (процесс) → погода (состояние) → климат (свойство)».'
+      },
+      {
+        title: 'Индивид vs Личность vs Субъект деятельности',
+        topic: 'Тема 1',
+        items: [
+          { name: 'Индивид', cue: 'Единичный представитель человеческого рода.' },
+          { name: 'Личность', cue: 'Носитель сознания, преобразующий мир и строящий отношения.' },
+          { name: 'Субъект деятельности', cue: 'Источник активности (человек или группа), направленной на объект.' }
+        ],
+        tip: 'Индивидом рождаются, личностью становятся в отношениях, субъектом выступают в действии.'
+      },
+      {
+        title: 'Сознание vs Самосознание vs Я-концепция vs Самооценка',
+        topic: 'Тема 5',
+        items: [
+          { name: 'Сознание', cue: 'Высший уровень отражения мира (только у человека, через знаки и деятельность).' },
+          { name: 'Самосознание', cue: 'Выделение СЕБЯ из мира, понимание своей сущности во времени.' },
+          { name: 'Я-концепция', cue: 'Система установок на себя: знания + самооценка + поведение.' },
+          { name: 'Самооценка', cue: 'Представление о себе на основе СРАВНЕНИЯ с окружающими.' }
+        ],
+        tip: 'Идут от широкого к узкому: Сознание → Самосознание → Я-концепция → Самооценка.'
+      },
+      {
+        title: 'Социальная рефлексия vs Социальная сензитивность',
+        topic: 'Тема 7',
+        items: [
+          { name: 'Социальная рефлексия', cue: 'Понимание того, как ТЕБЯ воспринимают другие («взгляд на себя со стороны»).' },
+          { name: 'Социальная сензитивность', cue: 'Тонкое понимание внутреннего мира ДРУГИХ по вербальным и невербальным сигналам.' }
+        ],
+        tip: 'Рефлексия направлена на СЕБЯ глазами других; сензитивность — на ДРУГИХ.'
+      },
+      {
+        title: 'Аттракция vs Аффилиация vs Ассертивность',
+        topic: 'Тема 7',
+        items: [
+          { name: 'Аттракция', cue: 'Формирование ПРИВЛЕКАТЕЛЬНОСТИ человека для воспринимающего.' },
+          { name: 'Аффилиация', cue: 'Стремление БЫТЬ В ОБЩЕСТВЕ других людей.' },
+          { name: 'Ассертивность', cue: 'Уверенное отстаивание СВОИХ ПРАВ без нарушения чужих.' }
+        ],
+        tip: 'Три «А»: Аттракция = притяжение, Аффилиация = компания, Ассертивность = границы и права.'
+      },
+      {
+        title: 'Социальный статус vs Социальная роль',
+        topic: 'Тема 8',
+        items: [
+          { name: 'Социальный статус', cue: 'ПОЗИЦИЯ (место) в группе, задающая права, обязанности и привилегии.' },
+          { name: 'Социальная роль', cue: 'Ожидаемая МОДЕЛЬ ПОВЕДЕНИЯ человека с этим статусом.' }
+        ],
+        tip: 'Статус — «должность в таблице», роль — «как тебя ждут в деле».'
+      },
+      {
+        title: 'Малая vs Большая vs Стихийная vs Референтная группа',
+        topic: 'Тема 8',
+        items: [
+          { name: 'Малая группа', cue: 'Мало людей + общая деятельность + личные контакты.' },
+          { name: 'Большая группа', cue: 'Исторически сложившаяся (нация, класс), контакты опосредованные.' },
+          { name: 'Стихийная группа', cue: 'Неорганизованная и кратковременная (очередь, толпа зевак).' },
+          { name: 'Референтная группа', cue: 'Группа-ЭТАЛОН (реальная или условная), на нормы которой ориентируются.' }
+        ],
+        tip: 'Запоминай по маркеру: Малая (контакт), Большая (история), Стихийная (случай), Референтная (эталон).'
+      }
+    ];
+
+    const STORAGE_KEY = 'oisp_glossary_progress_v1';
+
+    let state = {
+      mode: 'cards', // cards | quiz | pairs | list
+      topic: 0, // 0 = all, 1..8
+      statusFilter: 'all', // all | unlearned | repeat | known
+      reverseCards: false,
+      progress: {}, // { [termId]: 'known' | 'almost' | 'repeat' }
+      deck: [],
+      cardIndex: 0,
+      flipped: false,
+      hintVisible: false,
+      searchQuery: '',
+      quiz: {
+        direction: 'def-to-term',
+        questions: [],
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: false,
+        mistakes: []
+      }
+    };
+
+    // Load saved progress safely
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.progress = parsed;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframes
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2100);
+    }
+
+    function getTopicObj(id) {
+      return TOPICS.find(t => t.id === id) || { short: '', title: '' };
+    }
+
+    function getFilteredTerms(applyStatus = true) {
+      return TERMS.filter(t => {
+        if (state.topic !== 0 && t.topic !== state.topic) return false;
+        if (!applyStatus) return true;
+        const st = state.progress[t.id] || 'new';
+        if (state.statusFilter === 'unlearned') return st === 'new' || st === 'almost';
+        if (state.statusFilter === 'repeat') return st === 'repeat';
+        if (state.statusFilter === 'known') return st === 'known';
+        return true;
+      });
+    }
+
+    function rebuildDeck(keepCurrentId = false) {
+      const prevId = state.deck[state.cardIndex]?.id;
+      state.deck = getFilteredTerms(true);
+      if (keepCurrentId && prevId) {
+        const idx = state.deck.findIndex(t => t.id === prevId);
+        state.cardIndex = idx >= 0 ? idx : 0;
+      } else {
+        state.cardIndex = Math.min(state.cardIndex, Math.max(0, state.deck.length - 1));
+      }
+      state.flipped = false;
+      state.hintVisible = false;
+    }
+
+    function updateProgressBar() {
+      const total = TERMS.length;
+      let known = 0, almost = 0, repeat = 0;
+      TERMS.forEach(t => {
+        const s = state.progress[t.id];
+        if (s === 'known') known++;
+        else if (s === 'almost') almost++;
+        else if (s === 'repeat') repeat++;
+      });
+
+      document.getElementById('bar-known').style.width = `${(known / total) * 100}%`;
+      document.getElementById('bar-almost').style.width = `${(almost / total) * 100}%`;
+      document.getElementById('bar-repeat').style.width = `${(repeat / total) * 100}%`;
+      document.getElementById('mastery-summary').textContent = `Выучено: ${known} / ${total}`;
+    }
+
+    function renderTopicPills() {
+      const container = document.getElementById('topic-pills');
+      const allActive = state.topic === 0;
+      let html = `
+        <button data-topic="0" type="button" class="topic-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+          allActive
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
+        }">Все темы (${TERMS.length})</button>
+      `;
+
+      TOPICS.forEach(tp => {
+        const count = TERMS.filter(t => t.topic === tp.id).length;
+        const knownCount = TERMS.filter(t => t.topic === tp.id && state.progress[t.id] === 'known').length;
+        const active = state.topic === tp.id;
+        html += `
+          <button data-topic="${tp.id}" type="button" title="${tp.title}" class="topic-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border flex items-center gap-1.5 ${
+            active
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+              : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
+          }">
+            <span>${tp.short}</span>
+            <span class="text-[11px] ${active ? 'text-indigo-200' : 'text-slate-400'}">${knownCount}/${count}</span>
+          </button>
+        `;
+      });
+      container.innerHTML = html;
+
+      container.querySelectorAll('.topic-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.topic = Number(btn.dataset.topic);
+          state.cardIndex = 0;
+          rebuildDeck(false);
+          renderAll();
+          if (state.mode === 'quiz') startQuiz();
+        });
+      });
+
+      const byTopicCount = getFilteredTerms(false).length;
+      const currentTopicTitle = state.topic === 0 ? 'Все темы' : getTopicObj(state.topic).title;
+      document.getElementById('filtered-count').textContent = `${currentTopicTitle} • ${byTopicCount} терм.`;
+    }
+
+    function renderFlashcard() {
+      const emptyEl = document.getElementById('cards-empty');
+      const stageEl = document.getElementById('cards-stage');
+
+      // Update status filter styles
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        const active = btn.dataset.status === state.statusFilter;
+        btn.className = active
+          ? 'status-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200'
+          : 'status-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+      });
+
+      document.getElementById('btn-reverse').textContent = state.reverseCards
+        ? 'Определение → Термин'
+        : 'Термин → Определение';
+
+      if (state.deck.length === 0) {
+        emptyEl.classList.remove('hidden');
+        stageEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      stageEl.classList.remove('hidden');
+
+      const card = state.deck[state.cardIndex];
+      const topicObj = getTopicObj(card.topic);
+      const st = state.progress[card.id] || 'new';
+
+      document.getElementById('card-counter').textContent = `Карточка ${state.cardIndex + 1} из ${state.deck.length}`;
+
+      const badge = document.getElementById('card-status-badge');
+      const badgeMap = {
+        new: { text: 'Новая', cls: 'bg-slate-100 text-slate-600' },
+        repeat: { text: 'На повторение', cls: 'bg-rose-100 text-rose-700' },
+        almost: { text: 'Почти знаю', cls: 'bg-amber-100 text-amber-800' },
+        known: { text: 'Выучено', cls: 'bg-emerald-100 text-emerald-700' }
+      };
+      badge.textContent = badgeMap[st].text;
+      badge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeMap[st].cls}`;
+
+      const inner = document.getElementById('flashcard-inner');
+      inner.classList.toggle('is-flipped', state.flipped);
+
+      document.getElementById('front-topic').textContent = topicObj.title;
+
+      const frontMain = document.getElementById('front-main');
+      const frontLabel = document.getElementById('front-side-label');
+      const backLabel = document.getElementById('back-side-label');
+      const backTermSmall = document.getElementById('back-term-small');
+      const backMain = document.getElementById('back-main');
+
+      if (!state.reverseCards) {
+        frontLabel.textContent = 'Термин';
+        frontMain.textContent = card.term;
+        frontMain.className = 'text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug';
+        backLabel.textContent = 'Определение';
+        backTermSmall.textContent = card.term;
+        backMain.textContent = card.def;
+        backMain.className = 'text-base sm:text-lg text-slate-800 leading-relaxed font-medium';
+      } else {
+        frontLabel.textContent = 'Определение';
+        frontMain.textContent = card.def;
+        frontMain.className = 'text-base sm:text-lg font-semibold text-slate-800 leading-relaxed text-left max-w-2xl mx-auto';
+        backLabel.textContent = 'Термин';
+        backTermSmall.textContent = topicObj.short;
+        backMain.textContent = card.term;
+        backMain.className = 'text-2xl sm:text-3xl font-extrabold text-slate-900 text-center py-2';
+      }
+
+      document.getElementById('front-hint-text').textContent = card.mnemonic;
+      document.getElementById('front-hint-box').classList.toggle('hidden', !state.hintVisible);
+      document.getElementById('btn-show-hint').textContent = state.hintVisible ? 'Скрыть подсказку' : 'Показать подсказку';
+
+      document.getElementById('back-mnemonic').textContent = card.mnemonic;
+      document.getElementById('back-source').textContent = `Источник: ${card.source}`;
+    }
+
+    function flipCard() {
+      if (state.deck.length === 0) return;
+      state.flipped = !state.flipped;
+      document.getElementById('flashcard-inner').classList.toggle('is-flipped', state.flipped);
+    }
+
+    function moveCard(delta) {
+      if (state.deck.length === 0) return;
+      state.cardIndex = (state.cardIndex + delta + state.deck.length) % state.deck.length;
+      state.flipped = false;
+      state.hintVisible = false;
+      renderFlashcard();
+    }
+
+    function rateCurrentCard(rating) {
+      if (state.deck.length === 0) return;
+      const card = state.deck[state.cardIndex];
+      state.progress[card.id] = rating;
+      saveProgress();
+      updateProgressBar();
+      renderTopicPills();
+
+      const msgMap = {
+        repeat: 'Отмечено «Повторить» — вернёмся позже',
+        almost: 'Отмечено «Почти знаю»',
+        known: 'Отлично! Отмечено «Выучил(а)»'
+      };
+      showToast(msgMap[rating]);
+
+      // If filtering by status and this card leaves the filter, rebuild deck smoothly
+      const prevLen = state.deck.length;
+      const filteredNow = getFilteredTerms(true);
+      const stillInFilter = filteredNow.some(t => t.id === card.id);
+
+      if (!stillInFilter) {
+        state.deck = filteredNow;
+        if (state.cardIndex >= state.deck.length) state.cardIndex = 0;
+        state.flipped = false;
+        state.hintVisible = false;
+        renderFlashcard();
+      } else if (prevLen > 1) {
+        moveCard(1);
+      } else {
+        state.flipped = false;
+        state.hintVisible = false;
+        renderFlashcard();
+      }
+    }
+
+    // QUIZ LOGIC
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz() {
+      const pool = getFilteredTerms(false);
+      const shuffled = shuffleArray(pool);
+      const count = Math.min(10, shuffled.length);
+      state.quiz.questions = shuffled.slice(0, count);
+      state.quiz.index = 0;
+      state.quiz.score = 0;
+      state.quiz.streak = 0;
+      state.quiz.answered = false;
+      state.quiz.mistakes = [];
+
+      document.getElementById('quiz-result').classList.add('hidden');
+      document.getElementById('quiz-card').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function buildQuizOptions(correctTerm) {
+      // Prefer distractors from the same topic for realistic exam practice
+      const sameTopic = shuffleArray(TERMS.filter(t => t.topic === correctTerm.topic && t.id !== correctTerm.id));
+      const otherTopics = shuffleArray(TERMS.filter(t => t.topic !== correctTerm.topic));
+      const distractors = [...sameTopic, ...otherTopics].slice(0, 3);
+      return shuffleArray([correctTerm, ...distractors]);
+    }
+
+    function renderQuizQuestion() {
+      const q = state.quiz;
+      if (q.index >= q.questions.length) {
+        renderQuizResult();
+        return;
+      }
+
+      const item = q.questions[q.index];
+      const topicObj = getTopicObj(item.topic);
+      q.answered = false;
+
+      document.getElementById('quiz-progress-label').textContent = `Вопрос ${q.index + 1} из ${q.questions.length}`;
+      document.getElementById('quiz-streak').textContent = `Серия: ${q.streak}`;
+      document.getElementById('quiz-score-live').textContent = `Верно: ${q.score}`;
+      document.getElementById('quiz-topic').textContent = topicObj.title;
+
+      const isDefToTerm = q.direction === 'def-to-term';
+      document.getElementById('quiz-question').textContent = isDefToTerm
+        ? item.def
+        : `Какое определение соответствует термину «${item.term}»?`;
+
+      const options = buildQuizOptions(item);
+      const optContainer = document.getElementById('quiz-options');
+      optContainer.innerHTML = '';
+
+      options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.id = opt.id;
+        btn.className = 'quiz-opt w-full text-left p-4 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-indigo-50/60 hover:border-indigo-300 transition-all text-sm sm:text-base text-slate-800 font-medium flex items-start gap-3';
+        const letter = ['А', 'Б', 'В', 'Г'][idx];
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-500 flex items-center justify-center shrink-0 mt-0.5">${letter}</span>
+          <span class="leading-snug">${isDefToTerm ? opt.term : opt.def}</span>
+        `;
+        btn.addEventListener('click', () => handleQuizAnswer(opt.id, item));
+        optContainer.appendChild(btn);
+      });
+
+      document.getElementById('quiz-feedback').classList.add('hidden');
+    }
+
+    function handleQuizAnswer(selectedId, correctItem) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+
+      const isCorrect = selectedId === correctItem.id;
+      if (isCorrect) {
+        state.quiz.score++;
+        state.quiz.streak++;
+        if (!state.progress[correctItem.id] || state.progress[correctItem.id] === 'repeat') {
+          state.progress[correctItem.id] = 'almost';
+        }
+      } else {
+        state.quiz.streak = 0;
+        state.quiz.mistakes.push(correctItem);
+        state.progress[correctItem.id] = 'repeat';
+      }
+      saveProgress();
+      updateProgressBar();
+      renderTopicPills();
+
+      document.getElementById('quiz-streak').textContent = `Серия: ${state.quiz.streak}`;
+      document.getElementById('quiz-score-live').textContent = `Верно: ${state.quiz.score}`;
+
+      document.querySelectorAll('.quiz-opt').forEach(btn => {
+        const id = Number(btn.dataset.id);
+        btn.disabled = true;
+        if (id === correctItem.id) {
+          btn.className = 'quiz-opt w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold flex items-start gap-3';
+        } else if (id === selectedId && !isCorrect) {
+          btn.className = 'quiz-opt w-full text-left p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-900 font-medium flex items-start gap-3';
+        } else {
+          btn.className = 'quiz-opt w-full text-left p-4 rounded-2xl border border-slate-200 bg-slate-50/40 text-slate-400 flex items-start gap-3';
+        }
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      const fbTitle = document.getElementById('quiz-feedback-title');
+      const fbMnem = document.getElementById('quiz-feedback-mnemonic');
+
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = 'mt-5 rounded-2xl p-4 border border-emerald-200 bg-emerald-50/70';
+        fbTitle.textContent = `Верно! «${correctItem.term}»`;
+        fbTitle.className = 'text-sm font-bold text-emerald-800 mb-1';
+        fbMnem.className = 'text-sm text-emerald-950 leading-relaxed';
+      } else {
+        fb.className = 'mt-5 rounded-2xl p-4 border border-rose-200 bg-rose-50/70';
+        fbTitle.textContent = `Не совсем. Правильный ответ: «${correctItem.term}»`;
+        fbTitle.className = 'text-sm font-bold text-rose-800 mb-1';
+        fbMnem.className = 'text-sm text-rose-950 leading-relaxed';
+      }
+      fbMnem.textContent = `💡 ${correctItem.mnemonic}`;
+
+      const nextBtn = document.getElementById('btn-quiz-next');
+      nextBtn.textContent = state.quiz.index + 1 >= state.quiz.questions.length ? 'Показать результат' : 'Следующий вопрос →';
+    }
+
+    function renderQuizResult() {
+      document.getElementById('quiz-card').classList.add('hidden');
+      document.getElementById('quiz-result').classList.remove('hidden');
+
+      const total = state.quiz.questions.length;
+      const pct = total > 0 ? Math.round((state.quiz.score / total) * 100) : 0;
+
+      document.getElementById('quiz-result-emoji').textContent = pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪';
+      document.getElementById('quiz-result-score').textContent = `Правильных ответов: ${state.quiz.score} из ${total} (${pct}%)`;
+
+      const mWrap = document.getElementById('quiz-mistakes-wrap');
+      const mList = document.getElementById('quiz-mistakes-list');
+      const toRepeatBtn = document.getElementById('btn-quiz-to-repeat');
+
+      if (state.quiz.mistakes.length > 0) {
+        mWrap.classList.remove('hidden');
+        toRepeatBtn.classList.remove('hidden');
+        mList.innerHTML = state.quiz.mistakes.map(m => `
+          <li class="border-b border-rose-100 pb-2 last:border-b-0 last:pb-0">
+            <span class="font-bold text-slate-900">${m.term}:</span>
+            <span class="text-slate-700">${m.mnemonic}</span>
+          </li>
+        `).join('');
+      } else {
+        mWrap.classList.add('hidden');
+        toRepeatBtn.classList.add('hidden');
+      }
+    }
+
+    // PAIRS VIEW
+    function renderPairs() {
+      const grid = document.getElementById('pairs-grid');
+      grid.innerHTML = CONFUSABLE_PAIRS.map(pair => `
+        <article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-base font-bold text-slate-900">${pair.title}</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 shrink-0">${pair.topic}</span>
+            </div>
+            <div class="space-y-2.5 mb-4">
+              ${pair.items.map(it => `
+                <div class="bg-slate-50 rounded-xl px-3.5 py-2.5 border border-slate-100">
+                  <div class="text-xs font-bold text-indigo-700 mb-0.5">${it.name}</div>
+                  <div class="text-xs sm:text-sm text-slate-700 leading-snug">${it.cue}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="bg-amber-50/80 border border-amber-200/70 rounded-xl px-3.5 py-2.5 text-xs text-amber-950 leading-relaxed">
+            <span class="font-bold">Запомнить просто:</span> ${pair.tip}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // GLOSSARY LIST VIEW
+    function renderGlossaryList() {
+      const container = document.getElementById('glossary-list');
+      const q = state.searchQuery.trim().toLowerCase();
+      const items = getFilteredTerms(false).filter(t => {
+        if (!q) return true;
+        return (
+          t.term.toLowerCase().includes(q) ||
+          t.def.toLowerCase().includes(q) ||
+          t.mnemonic.toLowerCase().includes(q)
+        );
+      });
+
+      document.getElementById('btn-clear-search').classList.toggle('hidden', q.length === 0);
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+            По запросу «${state.searchQuery}» термины не найдены.
+          </div>
+        `;
+        return;
+      }
+
+      const statusLabels = {
+        new: { text: 'Новая', cls: 'bg-slate-100 text-slate-500' },
+        repeat: { text: 'Повторить', cls: 'bg-rose-100 text-rose-700' },
+        almost: { text: 'Почти знаю', cls: 'bg-amber-100 text-amber-800' },
+        known: { text: 'Выучено', cls: 'bg-emerald-100 text-emerald-700' }
+      };
+
+      container.innerHTML = items.map(t => {
+        const st = state.progress[t.id] || 'new';
+        const stInfo = statusLabels[st];
+        const tp = getTopicObj(t.topic);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:border-indigo-200 transition-colors">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+              <div>
+                <span class="text-[11px] font-semibold text-indigo-600 uppercase tracking-wide">${tp.short}</span>
+                <h3 class="text-base font-bold text-slate-900">${t.term}</h3>
+              </div>
+              <button data-toggle-known="${t.id}" type="button" class="px-2.5 py-1 rounded-full text-xs font-semibold transition-colors ${stInfo.cls} hover:opacity-80" title="Нажмите, чтобы переключить статус">
+                ${stInfo.text}
+              </button>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed mb-3">${t.def}</p>
+            <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl px-3.5 py-2 text-xs text-indigo-950 leading-relaxed">
+              <span class="font-bold text-indigo-700">💡 Якорь:</span> ${t.mnemonic}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-toggle-known]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.toggleKnown);
+          const cur = state.progress[id] || 'new';
+          const next = cur === 'known' ? 'repeat' : 'known';
+          state.progress[id] = next;
+          saveProgress();
+          updateProgressBar();
+          renderTopicPills();
+          renderGlossaryList();
+        });
+      });
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+
+      ['cards', 'quiz', 'pairs', 'list'].forEach(m => {
+        const view = document.getElementById(`view-${m}`);
+        const tab = document.getElementById(`tab-${m}`);
+        const active = m === mode;
+        view.classList.toggle('hidden', !active);
+        tab.className = active
+          ? 'mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm'
+          : 'mode-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      });
+
+      // Topic filter is relevant for cards, quiz, list
+      document.getElementById('topic-filter-wrap').classList.toggle('hidden', mode === 'pairs');
+
+      if (mode === 'cards') {
+        rebuildDeck(true);
+        renderFlashcard();
+      } else if (mode === 'quiz') {
+        if (state.quiz.questions.length === 0) startQuiz();
+      } else if (mode === 'pairs') {
+        renderPairs();
+      } else if (mode === 'list') {
+        renderGlossaryList();
+      }
+    }
+
+    function renderAll() {
+      updateProgressBar();
+      renderTopicPills();
+      if (state.mode === 'cards') renderFlashcard();
+      if (state.mode === 'pairs') renderPairs();
+      if (state.mode === 'list') renderGlossaryList();
+    }
+
+    // EVENT BINDINGS
+    function bindEvents() {
+      document.getElementById('tab-cards').addEventListener('click', () => setMode('cards'));
+      document.getElementById('tab-quiz').addEventListener('click', () => setMode('quiz'));
+      document.getElementById('tab-pairs').addEventListener('click', () => setMode('pairs'));
+      document.getElementById('tab-list').addEventListener('click', () => setMode('list'));
+
+      document.getElementById('flashcard-inner').addEventListener('click', (e) => {
+        if (e.target.closest('#btn-show-hint')) return;
+        flipCard();
+      });
+
+      document.getElementById('btn-show-hint').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.hintVisible = !state.hintVisible;
+        renderFlashcard();
+      });
+
+      document.getElementById('btn-prev').addEventListener('click', () => moveCard(-1));
+      document.getElementById('btn-next').addEventListener('click', () => moveCard(1));
+
+      document.getElementById('rate-repeat').addEventListener('click', () => rateCurrentCard('repeat'));
+      document.getElementById('rate-almost').addEventListener('click', () => rateCurrentCard('almost'));
+      document.getElementById('rate-known').addEventListener('click', () => rateCurrentCard('known'));
+
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statusFilter = btn.dataset.status;
+          state.cardIndex = 0;
+          rebuildDeck(false);
+          renderFlashcard();
+        });
+      });
+
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        state.topic = 0;
+        state.statusFilter = 'all';
+        state.cardIndex = 0;
+        rebuildDeck(false);
+        renderAll();
+      });
+
+      document.getElementById('btn-reverse').addEventListener('click', () => {
+        state.reverseCards = !state.reverseCards;
+        state.flipped = false;
+        renderFlashcard();
+      });
+
+      document.getElementById('btn-shuffle').addEventListener('click', () => {
+        state.deck = shuffleArray(state.deck);
+        state.cardIndex = 0;
+        state.flipped = false;
+        state.hintVisible = false;
+        renderFlashcard();
+        showToast('Карточки перемешаны');
+      });
+
+      // Quiz controls
+      document.getElementById('quiz-direction').addEventListener('change', (e) => {
+        state.quiz.direction = e.target.value;
+        startQuiz();
+      });
+      document.getElementById('btn-quiz-restart').addEventListener('click', startQuiz);
+      document.getElementById('btn-quiz-again').addEventListener('click', startQuiz);
+      document.getElementById('btn-quiz-next').addEventListener('click', () => {
+        state.quiz.index++;
+        renderQuizQuestion();
+      });
+      document.getElementById('btn-quiz-to-repeat').addEventListener('click', () => {
+        state.statusFilter = 'repeat';
+        state.cardIndex = 0;
+        setMode('cards');
+      });
+
+      // Glossary search
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderGlossaryList();
+      });
+      document.getElementById('btn-clear-search').addEventListener('click', () => {
+        state.searchQuery = '';
+        document.getElementById('search-input').value = '';
+        renderGlossaryList();
+      });
+
+      // Reset progress modal
+      document.getElementById('btn-reset-open').addEventListener('click', () => {
+        document.getElementById('reset-modal').classList.remove('hidden');
+      });
+      document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+        document.getElementById('reset-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+        state.progress = {};
+        saveProgress();
+        document.getElementById('reset-modal').classList.add('hidden');
+        rebuildDeck(false);
+        renderAll();
+        showToast('Прогресс сброшен');
+      });
+
+      // Keyboard shortcuts in flashcards mode
+      document.addEventListener('keydown', (e) => {
+        if (state.mode !== 'cards') return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        if (!document.getElementById('reset-modal').classList.contains('hidden')) return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipCard();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          moveCard(1);
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          moveCard(-1);
+        } else if (e.key === '1') {
+          rateCurrentCard('repeat');
+        } else if (e.key === '2') {
+          rateCurrentCard('almost');
+        } else if (e.key === '3') {
+          rateCurrentCard('known');
+        }
+      });
+    }
+
+    // INIT
+    loadProgress();
+    rebuildDeck(false);
+    bindEvents();
+    renderAll();
+    const initialMode = location.hash.slice(1);
+    if (['quiz','pairs','list'].includes(initialMode)) setMode(initialMode);
+  </script>
+</body>
+</html>
